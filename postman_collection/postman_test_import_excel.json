@@ -1,0 +1,156 @@
+{
+	"info": {
+		"_postman_id": "f173882d-c7de-48a3-96f3-050191538edc",
+		"name": "test_import_excel",
+		"description": "**Коллекция для тестирования импорта данных из Exce**l\n\nКак воспользоваться коллекцией:\n\n1. **Импорт коллекции:**\n    \n    - Откройте Postman.\n        \n    - Нажмите **Import** (слева вверху).\n        \n    - Выберите файл postman_test_import_excel.json из директории postman_collection проекта\n        \n    - Коллекция появится в левой панели.\n        \n2. **Импорт окружения:**\n    \n    - В Postman нажмите **Import**.\n        \n    - Выберите файл postman_enviroment.json из директории postman_collection проекта\n        \n    - Окружение появится в выпадающем списке окружений.\n        \n3. **Активизация окружения:**\n    \n    - В списке окружений в postman установите галочку \"set active\" или в правом верхнем углу выберите из списка импортированное окружение).\n        \n4. **Заполнение переменных:**\n    \n    - Кликните на окружение в списке → **Manage Environments**.\n        \n    - В столбце Current Value введите логин и пароль администратора:\n        \n        - admin_username — свой логин;\n            \n        - admin_password — свой пароль.\n            \n    - Сохраните (**Save**).\n        \n5. **Запуск тестов:**\n    \n    - Откройте коллекцию → выберите запрос get_token.\n        \n    - Нажмите **Send** — токен автоматически сохранится в переменную admin_token окружения.\n        \n    - Откройте запрос import_excel, во вкладке Body замените файл test_import.xlsx на файл с таким же названием из директории test/data.\n        \n    - Нажмите Send\n        \n    - Проверьте корректность ответа и наличие новых записей в базе данных",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "44288440",
+		"_collection_link": "https://ekaterina-9451934.postman.co/workspace/Ekaterina's-Workspace~debdacee-5127-4cb7-8658-8db58b4e9318/collection/44288440-f173882d-c7de-48a3-96f3-050191538edc?action=share&source=collection_link&creator=44288440"
+	},
+	"item": [
+		{
+			"name": "get_token",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Save token to environment\", function () {",
+							"    // Получаем JSON из ответа",
+							"    const jsonData = pm.response.json();",
+							"    ",
+							"    // Сохраняем значение поля \"token\" в переменную окружения \"admin_token\"",
+							"    pm.environment.set(\"admin_token\", jsonData.token);",
+							"    ",
+							"    // Выводим в консоль для отладки",
+							"    console.log(\"Token saved:\", jsonData.token);",
+							"});",
+							"",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Authorization",
+						"value": "",
+						"type": "text",
+						"disabled": true
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"username\": \"{{admin_username}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/token-auth/",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"token-auth",
+						""
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "import_excel",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status 201 Created\", function () {",
+							"    pm.response.to.have.status(201);",
+							"});",
+							"",
+							"pm.test(\"Response contains success message\", function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.message).to.include(\"успешно\");",
+							"});",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "multipart/form-data",
+						"type": "text"
+					},
+					{
+						"key": "Authorization",
+						"value": "Token {{admin_token}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "excel_file",
+							"type": "file",
+							"src": "/home/katya/Dev/hr_api/tests/data/test_import.xlsx"
+						}
+					]
+				},
+				"url": {
+					"raw": "http://localhost:8000/api/workers/import/",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8000",
+					"path": [
+						"api",
+						"workers",
+						"import",
+						""
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "admin_token",
+			"value": ""
+		}
+	]
+}
