@@ -153,7 +153,7 @@ class WorkerViewSet(viewsets.ModelViewSet):
                 except ObjectDoesNotExist:
                     error_count += 1
                     errors.append(
-                        f'Пользователь с ID {row['Автор записи']} не найден'
+                        f"Пользователь с ID {row['Автор записи']} не найден"
                     )
 
                 except ValidationError as ve:
